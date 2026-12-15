@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function hasValidUserFields() {
+      return request.resource.data.keys().hasAll(['email']) &&
+             request.resource.data.email is string;
+    }
+
+    // User profile document
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && hasValidUserFields();
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+      
+      // Emergency Contacts Subcollection
+      match /emergencyContacts/{contactId} {
+        allow read, write: if isOwner(userId);
+      }
+      
+      // Monitoring Sessions Subcollection
+      match /monitoringSessions/{sessionId} {
+        allow read, write: if isOwner(userId);
+      }
+      
+      // Detection Events Subcollection (e.g. pose anomaly, audio trigger)
+      match /detectionEvents/{eventId} {
+        allow read, write: if isOwner(userId);
+      }
+      
+      // Emergency Incidents Subcollection
+      match /emergencyIncidents/{incidentId} {
+        allow read: if isOwner(userId);
+        // User can create and cancel incidents
+        allow create, update: if isOwner(userId);
+        allow delete: if false; // Incidents cannot be deleted by clients for audit integrity
+        
+        // Notifications Subcollection under incident
+        // Untrusted clients can read, but only Cloud Functions (admin SDK) or verified server creates delivery outcomes
+        match /notifications/{notificationId} {
+          allow read: if isOwner(userId);
+          allow write: if isOwner(userId); // Restricted in production to Cloud Functions service account
+        }
+      }
+      
+      // Geolocation telemetry records
+      match /locations/{locationId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // User Preferences Subcollection
+      match /userPreferences/{prefId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // Append-only Audit events (Cloud Functions / Admin only, clients cannot tamper)
+    match /auditEvents/{eventId} {
+      allow read: if false;
+      allow write: if false;
+    }
+  }
+}

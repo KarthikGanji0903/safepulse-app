@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+functions/node_modules/
+
+# Production build & caches
+dist/
+.firebase/
+*.local
+.env
+firebase-debug.log*
+firestore-debug.log*
+*-debug.log*
+functions/firebase-debug.log*
+
+# Android & iOS generated build outputs
+android/.gradle/
+android/app/build/
+android/build/
+android/capacitor-cordova-android-plugins/build/
+ios/App/build/
+ios/DerivedData/
+
+# OS files
+.DS_Store
+Thumbs.db
+

@@ -1,0 +1,86 @@
+name: Build Android (Play Store) & iOS (App Store) Apps
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    name: Build Android APK & Play Store AAB
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install dependencies & run tests
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npx cap sync android
+
+      - name: Grant Gradle permission
+        run: chmod +x android/gradlew
+
+      - name: Build Debug APK (Direct Phone Install)
+        run: |
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Build Release App Bundle (.aab for Google Play Store)
+        continue-on-error: true
+        run: |
+          cd android
+          ./gradlew bundleRelease
+
+      - name: Upload Android APK & AAB Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: safepulse-android-builds
+          if-no-files-found: ignore
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+
+  build-ios:
+    name: Build iOS App (App Store / TestFlight)
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies & sync iOS
+        run: |
+          npm ci
+          npm run build
+          npx cap sync ios
+
+      - name: Build unsigned iOS xcarchive (verification)
+        run: |
+          cd ios/App
+          xcodebuild -scheme App -configuration Release -sdk iphoneos -archivePath $PWD/build/SafePulse.xcarchive archive CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload iOS Archive Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: safepulse-ios-archive
+          path: ios/App/build/SafePulse.xcarchive
+

@@ -1,0 +1,19 @@
+{
+  "appId": "com.safepulse.app",
+  "appName": "SafePulse",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https",
+    "cleartext": true
+  },
+  "plugins": {
+    "Geolocation": {
+      "permissions": ["location"]
+    },
+    "LocalNotifications": {
+      "iconColor": "#22D3EE",
+      "sound": "default"
+    }
+  }
+}

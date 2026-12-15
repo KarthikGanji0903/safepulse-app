@@ -1,0 +1,41 @@
+{
+  "name": "SafePulse Detection — 24/7 Emergency Safety",
+  "short_name": "SafePulse",
+  "description": "24/7 Fall Detection, Voice Distress Recognition, 3x Shake-to-SOS, and Emergency Dispatch.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050B14",
+  "theme_color": "#06B6D4",
+  "categories": ["health", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "/shield.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "1-Click Emergency SOS",
+      "short_name": "SOS",
+      "url": "/dashboard?sos=1",
+      "description": "Open SafePulse Dashboard for instant SOS dispatch"
+    },
+    {
+      "name": "Fall Monitor",
+      "short_name": "Fall Monitor",
+      "url": "/monitor/fall",
+      "description": "Launch Camera AI Fall Monitor"
+    },
+    {
+      "name": "Voice Distress Monitor",
+      "short_name": "Voice Guard",
+      "url": "/monitor/voice",
+      "description": "Launch Acoustic Distress Keyword Monitor"
+    }
+  ]
+}
+
